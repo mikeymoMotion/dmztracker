@@ -1,0 +1,1072 @@
+{
+ "version": 1,
+ "note": "Community-sourced MW4 DMZ FOB data. Edit freely if the game is patched; ids must stay stable.",
+ "rarities": [
+  "ultra",
+  "legendary",
+  "epic",
+  "rare",
+  "uncommon"
+ ],
+ "items": [
+  {
+   "id": "gold-bar",
+   "name": "Gold Bar",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": [
+    "Gold Bars"
+   ]
+  },
+  {
+   "id": "gold-skull",
+   "name": "Gold Skull",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": [
+    "Gold Skulls"
+   ]
+  },
+  {
+   "id": "fulton-drop-marker",
+   "name": "Fulton Drop Marker",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "irradiated-container",
+   "name": "Irradiated Container",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "air-base-drc-weapons-locker",
+   "name": "Air Base DRC Weapons Locker",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "reactor-drc-locker",
+   "name": "Reactor DRC Locker",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "shopping-drc-locker",
+   "name": "Shopping DRC Locker",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "dmoz-breacher-charge",
+   "name": "Dmoz Breacher Charge",
+   "rarity": "ultra",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "sanctioned-assassination-list",
+   "name": "Sanctioned Assassination List",
+   "rarity": "legendary",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "foreign-intelligence-targets",
+   "name": "Foreign Intelligence Targets",
+   "rarity": "epic",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "w-m-d-manifest",
+   "name": "W.M.D Manifest",
+   "rarity": "epic",
+   "kind": "valuable",
+   "aliases": [
+    "WMD Manifest"
+   ]
+  },
+  {
+   "id": "cipher-code-ledger",
+   "name": "Cipher Code Ledger",
+   "rarity": "epic",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "degraded-execution-footage",
+   "name": "Degraded Execution Footage",
+   "rarity": "rare",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "nuclear-program-files",
+   "name": "Nuclear Program Files",
+   "rarity": "rare",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "encrypted-archive",
+   "name": "Encrypted Archive",
+   "rarity": "rare",
+   "kind": "valuable",
+   "aliases": [
+    "Encrypted Archives"
+   ]
+  },
+  {
+   "id": "regional-combat-notes",
+   "name": "Regional Combat Notes",
+   "rarity": "uncommon",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "ballistic-flight-logs",
+   "name": "Ballistic Flight Logs",
+   "rarity": "uncommon",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "infantry-invasion-plans",
+   "name": "Infantry Invasion Plans",
+   "rarity": "uncommon",
+   "kind": "valuable",
+   "aliases": []
+  },
+  {
+   "id": "experimental-compounds",
+   "name": "Experimental Compounds",
+   "rarity": "legendary",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "military-composites",
+   "name": "Military Composites",
+   "rarity": "legendary",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "nano-structured-alloy",
+   "name": "Nano-Structured Alloy",
+   "rarity": "legendary",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "prototype-rf-module",
+   "name": "Prototype RF Module",
+   "rarity": "legendary",
+   "kind": "ingredient",
+   "aliases": [
+    "Prototype RF Modules"
+   ]
+  },
+  {
+   "id": "alloyed-plating",
+   "name": "Alloyed Plating",
+   "rarity": "epic",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "ballistic-fabric",
+   "name": "Ballistic Fabric",
+   "rarity": "epic",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "comms-module",
+   "name": "Comms Module",
+   "rarity": "epic",
+   "kind": "ingredient",
+   "aliases": [
+    "Comms Modules"
+   ]
+  },
+  {
+   "id": "nylon-laminate",
+   "name": "Nylon Laminate",
+   "rarity": "epic",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "power-regulators",
+   "name": "Power Regulators",
+   "rarity": "epic",
+   "kind": "ingredient",
+   "aliases": [
+    "Power Regulator"
+   ]
+  },
+  {
+   "id": "volatile-explosives",
+   "name": "Volatile Explosives",
+   "rarity": "epic",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "binding-catalyst",
+   "name": "Binding Catalyst",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "cpu",
+   "name": "CPU",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": [
+    "CPUs"
+   ]
+  },
+  {
+   "id": "high-tenacity-fibres",
+   "name": "High-Tenacity Fibres",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": [
+    "High-Tenacity Fibers"
+   ]
+  },
+  {
+   "id": "nitro-compounds",
+   "name": "Nitro Compounds",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "nylon-cloth",
+   "name": "Nylon Cloth",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "printed-circuit-board",
+   "name": "Printed Circuit Board",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": [
+    "Printed Circuit Boards"
+   ]
+  },
+  {
+   "id": "stock-rod",
+   "name": "Stock Rod",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": [
+    "Stock Rods"
+   ]
+  },
+  {
+   "id": "structural-alloy",
+   "name": "Structural Alloy",
+   "rarity": "rare",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "biomaterials",
+   "name": "Biomaterials",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "control-units",
+   "name": "Control Units",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "detonators",
+   "name": "Detonators",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "electronic-sensors",
+   "name": "Electronic Sensors",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "reactive-metals",
+   "name": "Reactive Metals",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "rigid-synthetics",
+   "name": "Rigid Synthetics",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "stabilized-reagents",
+   "name": "Stabilized Reagents",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  },
+  {
+   "id": "tuned-components",
+   "name": "Tuned Components",
+   "rarity": "uncommon",
+   "kind": "ingredient",
+   "aliases": []
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bank",
+   "name": "Bank",
+   "requires": "Cash cap · from $100K",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "Cap $250K",
+     "cash": 20000,
+     "costs": []
+    },
+    {
+     "label": "II",
+     "effect": "Cap $500K",
+     "cash": 50000,
+     "costs": []
+    },
+    {
+     "label": "III",
+     "effect": "Cap $1M",
+     "cash": 100000,
+     "costs": [
+      {
+       "item": "infantry-invasion-plans",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "IV",
+     "effect": "Cap $2M",
+     "cash": 200000,
+     "costs": [
+      {
+       "item": "ballistic-flight-logs",
+       "qty": 5
+      },
+      {
+       "item": "regional-combat-notes",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "V",
+     "effect": "Cap $5M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "degraded-execution-footage",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "VI",
+     "effect": "Cap $10M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "nuclear-program-files",
+       "qty": 10
+      },
+      {
+       "item": "encrypted-archive",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "VII",
+     "effect": "Cap $25M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "w-m-d-manifest",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "VIII",
+     "effect": "Cap $50M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "foreign-intelligence-targets",
+       "qty": 10
+      },
+      {
+       "item": "cipher-code-ledger",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "IX",
+     "effect": "Cap $100M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "sanctioned-assassination-list",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "X",
+     "effect": "Cap $250M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "gold-bar",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "XI",
+     "effect": "Cap $500M",
+     "cash": 500000,
+     "costs": [
+      {
+       "item": "gold-skull",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "XII",
+     "effect": "Cap $1B",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "gold-bar",
+       "qty": 20
+      },
+      {
+       "item": "gold-skull",
+       "qty": 20
+      },
+      {
+       "item": "irradiated-container",
+       "qty": 3
+      },
+      {
+       "item": "fulton-drop-marker",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "label": "XIII",
+     "effect": "Cap $2B",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "reactor-drc-locker",
+       "qty": 1
+      },
+      {
+       "item": "shopping-drc-locker",
+       "qty": 1
+      },
+      {
+       "item": "air-base-drc-weapons-locker",
+       "qty": 1
+      },
+      {
+       "item": "dmoz-breacher-charge",
+       "qty": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gunsmith",
+   "name": "Gunsmith",
+   "requires": "DMZ Lvl 10",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "−5% Gunsmith prices",
+     "cash": 50000,
+     "costs": [
+      {
+       "item": "reactive-metals",
+       "qty": 20
+      },
+      {
+       "item": "cpu",
+       "qty": 10
+      },
+      {
+       "item": "power-regulators",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "II",
+     "effect": "−5% Gunsmith prices",
+     "cash": 100000,
+     "costs": [
+      {
+       "item": "nitro-compounds",
+       "qty": 20
+      },
+      {
+       "item": "comms-module",
+       "qty": 10
+      },
+      {
+       "item": "military-composites",
+       "qty": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vendor-items",
+   "name": "Vendor Items",
+   "requires": "DMZ Lvl 5 · Bank II",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "More Vendor offers",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "electronic-sensors",
+       "qty": 20
+      },
+      {
+       "item": "cpu",
+       "qty": 10
+      },
+      {
+       "item": "printed-circuit-board",
+       "qty": 10
+      },
+      {
+       "item": "prototype-rf-module",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "label": "II",
+     "effect": "More Vendor offers",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "control-units",
+       "qty": 20
+      },
+      {
+       "item": "high-tenacity-fibres",
+       "qty": 10
+      },
+      {
+       "item": "nylon-cloth",
+       "qty": 10
+      },
+      {
+       "item": "nano-structured-alloy",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stash-items",
+   "name": "Stash Items",
+   "requires": "3D Printer · Lvl 2",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "+18 item slots",
+     "cash": 10000,
+     "costs": [
+      {
+       "item": "rigid-synthetics",
+       "qty": 10
+      },
+      {
+       "item": "electronic-sensors",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "II",
+     "effect": "+18 item slots",
+     "cash": 50000,
+     "costs": [
+      {
+       "item": "detonators",
+       "qty": 20
+      },
+      {
+       "item": "nylon-cloth",
+       "qty": 10
+      },
+      {
+       "item": "power-regulators",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "III",
+     "effect": "+18 item slots",
+     "cash": 100000,
+     "costs": [
+      {
+       "item": "binding-catalyst",
+       "qty": 20
+      },
+      {
+       "item": "stock-rod",
+       "qty": 20
+      },
+      {
+       "item": "alloyed-plating",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "IV",
+     "effect": "+18 item slots",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "gold-skull",
+       "qty": 5
+      },
+      {
+       "item": "alloyed-plating",
+       "qty": 30
+      },
+      {
+       "item": "experimental-compounds",
+       "qty": 10
+      },
+      {
+       "item": "tuned-components",
+       "qty": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stash-weapons",
+   "name": "Stash Weapons",
+   "requires": "3D Printer · Lvl 2",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "+6 weapon slots",
+     "cash": 50000,
+     "costs": [
+      {
+       "item": "reactive-metals",
+       "qty": 20
+      },
+      {
+       "item": "stock-rod",
+       "qty": 10
+      },
+      {
+       "item": "comms-module",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "II",
+     "effect": "+6 weapon slots",
+     "cash": 100000,
+     "costs": [
+      {
+       "item": "structural-alloy",
+       "qty": 20
+      },
+      {
+       "item": "high-tenacity-fibres",
+       "qty": 20
+      },
+      {
+       "item": "tuned-components",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "III",
+     "effect": "+6 weapon slots",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "gold-bar",
+       "qty": 5
+      },
+      {
+       "item": "stabilized-reagents",
+       "qty": 30
+      },
+      {
+       "item": "volatile-explosives",
+       "qty": 30
+      },
+      {
+       "item": "nano-structured-alloy",
+       "qty": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dog-tag-case",
+   "name": "Dog Tag Case",
+   "requires": "DMZ Lvl 20",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "+20 tag slots",
+     "cash": 10000,
+     "costs": [
+      {
+       "item": "rigid-synthetics",
+       "qty": 10
+      },
+      {
+       "item": "biomaterials",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "II",
+     "effect": "+20 tag slots",
+     "cash": 50000,
+     "costs": [
+      {
+       "item": "detonators",
+       "qty": 20
+      },
+      {
+       "item": "nylon-cloth",
+       "qty": 10
+      },
+      {
+       "item": "power-regulators",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "III",
+     "effect": "+20 tag slots",
+     "cash": 100000,
+     "costs": [
+      {
+       "item": "printed-circuit-board",
+       "qty": 10
+      },
+      {
+       "item": "structural-alloy",
+       "qty": 10
+      },
+      {
+       "item": "power-regulators",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "IV",
+     "effect": "+20 tag slots",
+     "cash": 200000,
+     "costs": [
+      {
+       "item": "cpu",
+       "qty": 20
+      },
+      {
+       "item": "stabilized-reagents",
+       "qty": 10
+      },
+      {
+       "item": "experimental-compounds",
+       "qty": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mia-recovery",
+   "name": "MIA Recovery",
+   "requires": "",
+   "tiers": [
+    {
+     "label": "I",
+     "effect": "−5% rescue cost",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "regional-combat-notes",
+       "qty": 5
+      },
+      {
+       "item": "control-units",
+       "qty": 10
+      },
+      {
+       "item": "rigid-synthetics",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "II",
+     "effect": "−5% rescue cost",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "nuclear-program-files",
+       "qty": 5
+      },
+      {
+       "item": "degraded-execution-footage",
+       "qty": 5
+      },
+      {
+       "item": "binding-catalyst",
+       "qty": 10
+      },
+      {
+       "item": "nitro-compounds",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "III",
+     "effect": "−5% rescue cost",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "w-m-d-manifest",
+       "qty": 5
+      },
+      {
+       "item": "foreign-intelligence-targets",
+       "qty": 5
+      },
+      {
+       "item": "power-regulators",
+       "qty": 10
+      },
+      {
+       "item": "comms-module",
+       "qty": 10
+      }
+     ]
+    },
+    {
+     "label": "IV",
+     "effect": "−5% rescue cost",
+     "cash": 0,
+     "costs": [
+      {
+       "item": "sanctioned-assassination-list",
+       "qty": 5
+      },
+      {
+       "item": "ballistic-fabric",
+       "qty": 30
+      },
+      {
+       "item": "nylon-laminate",
+       "qty": 30
+      },
+      {
+       "item": "prototype-rf-module",
+       "qty": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ingredient-printing",
+   "name": "Ingredient Printing",
+   "requires": "3D Printer · Lvl 2",
+   "tiers": [
+    {
+     "label": "U",
+     "effect": "Print Uncommon ingredients",
+     "cash": 50000,
+     "costs": [
+      {
+       "item": "biomaterials",
+       "qty": 20
+      },
+      {
+       "item": "high-tenacity-fibres",
+       "qty": 10
+      },
+      {
+       "item": "comms-module",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "label": "E",
+     "effect": "Print Epic ingredients",
+     "cash": 100000,
+     "costs": [
+      {
+       "item": "binding-catalyst",
+       "qty": 10
+      },
+      {
+       "item": "printed-circuit-board",
+       "qty": 10
+      },
+      {
+       "item": "military-composites",
+       "qty": 5
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "levelUnlocks": [
+  {
+   "reward": "3D Printer",
+   "levels": [
+    2
+   ]
+  },
+  {
+   "reward": "Vendor",
+   "levels": [
+    5
+   ]
+  },
+  {
+   "reward": "Gunsmith",
+   "levels": [
+    10
+   ]
+  },
+  {
+   "reward": "Dog Tag Case",
+   "levels": [
+    20
+   ]
+  },
+  {
+   "reward": "Print Tacticals / Lethals / Field Upgrades / Fire Support",
+   "levels": [
+    4,
+    7,
+    12,
+    20
+   ]
+  },
+  {
+   "reward": "+1 Active Duty slot",
+   "levels": [
+    15
+   ]
+  },
+  {
+   "reward": "+1 Vendor weapon",
+   "levels": [
+    18
+   ]
+  },
+  {
+   "reward": "+18 Stash item slots",
+   "levels": [
+    22,
+    45,
+    70
+   ]
+  },
+  {
+   "reward": "Gunsmith -5%",
+   "levels": [
+    25
+   ]
+  },
+  {
+   "reward": "Bounty payout +10 / 25 / 50 / 100%",
+   "levels": [
+    28,
+    40,
+    50,
+    70
+   ]
+  },
+  {
+   "reward": "+4 Vendor items",
+   "levels": [
+    32
+   ]
+  },
+  {
+   "reward": "+6 Stash weapon slots",
+   "levels": [
+    35,
+    60
+   ]
+  }
+ ]
+}

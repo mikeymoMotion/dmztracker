@@ -1,0 +1,40 @@
+{
+  "name": "dmz-fob-tracker",
+  "productName": "DMZ FOB Tracker",
+  "version": "0.1.0",
+  "description": "Windows dashboard for MW4 DMZ FOB upgrades and materials, synced by reading the game screen.",
+  "main": "src/main/main.js",
+  "author": "DMZ FOB Tracker",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "tv.mikemorris.dmzfobtracker",
+    "asar": false,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
