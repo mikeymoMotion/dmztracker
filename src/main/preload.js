@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('api', {
   exportState: () => ipcRenderer.invoke('export-state'),
   importState: () => ipcRenderer.invoke('import-state'),
   openDataFolder: () => ipcRenderer.invoke('open-data-folder'),
+  lastWatch: () => ipcRenderer.invoke('last-watch'),
+  onWatchStatus: (fn) => ipcRenderer.on('watch-status', (_e, s) => fn(s)),
   onScanResult: (fn) => ipcRenderer.on('scan-result', (_e, r) => fn(r)),
   onScanStatus: (fn) => ipcRenderer.on('scan-status', (_e, s) => fn(s)),
 });

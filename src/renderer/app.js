@@ -1,7 +1,7 @@
 import { summary, bankCap, levelUnlocks, applyScan, undoScan, fmtCash } from './calc.js';
 
 const api = window.api;
-let data, state, hotkeyOk = true;
+let data, state, hotkeyOk = true, displays = [], watch = null;
 let view = 'dashboard';
 let pending = null;            // scan result awaiting review
 let busy = false;
@@ -267,22 +267,25 @@ function sync() {
     pending ? review() : null,
     h('div', { class: 'grid cols-2' },
       h('div', { class: 'panel' }, h('h2', {}, 'Read from the game'),
-        h('p', { class: 'muted', style: { margin: 0, maxWidth: '65ch' } }, 'Open your Stash or a FOB upgrade screen in game, then press the hotkey. The tracker reads item names and counts off the screen. It never touches game memory or files.'),
+        h('p', { class: 'muted', style: { margin: 0, maxWidth: '65ch' } }, 'Open your Stash or a FOB upgrade screen in game and leave it up for a few seconds. The tracker reads item names and counts off the screen by itself; the hotkey forces a read. It never touches game memory or files.'),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', disabled: busy, onclick: () => runScan('capture') }, 'Capture game now'),
           h('button', { class: 'btn', disabled: busy, onclick: () => runScan('clipboard') }, 'Paste screenshot'),
           h('button', { class: 'btn', disabled: busy, onclick: () => runScan('file') }, 'Open screenshot file')),
         drop,
-        h('div', { class: 'note small' }, 'Run the game in borderless or windowed fullscreen. Exclusive fullscreen often captures as a black frame.')),
+        h('div', { class: 'note small' }, 'Fullscreen is read through the whole monitor. If Windows returns a black frame for exclusive fullscreen, switch the game to Fullscreen Borderless.')),
       h('div', { class: 'panel' }, h('h2', {}, 'Automation'),
         h('label', { class: 'field' }, 'Scan hotkey (works while the game has focus)',
           h('input', { id: 'set-hotkey', type: 'text', value: st.hotkey, onchange: (e) => set({ hotkey: e.target.value.trim() }) })),
         hotkeyOk ? null : h('div', { class: 'bad small' }, 'That hotkey could not be registered. Another app may own it. Try a different combination, e.g. Control+Alt+F10.'),
-        h('label', { class: 'check' }, h('input', { id: 'set-autoapply', type: 'checkbox', checked: st.autoApply, onchange: (e) => set({ autoApply: e.target.checked }) }), 'Apply hotkey and auto-watch scans without review (each can be undone below)'),
-        h('label', { class: 'check' }, h('input', { id: 'set-watch', type: 'checkbox', checked: st.autoWatch, onchange: (e) => set({ autoWatch: e.target.checked }) }), 'Auto-watch: check the game window every',
-          h('input', { id: 'set-watch-sec', type: 'number', min: 5, max: 120, value: st.autoWatchSeconds, onchange: (e) => set({ autoWatchSeconds: Math.max(5, Number(e.target.value) || 10) }) }), 'seconds'),
-        h('div', { class: 'muted small' }, 'Auto-watch only scans when the screen changed and only reports screens with three or more item counts. It costs some CPU while you play.'),
-        h('label', { class: 'field' }, 'Game window title contains (regular expression)',
+        h('label', { class: 'check' }, h('input', { id: 'set-watch', type: 'checkbox', checked: st.autoWatch, onchange: (e) => set({ autoWatch: e.target.checked }) }), 'Auto-scan: look at the game screen every',
+          h('input', { id: 'set-watch-sec', type: 'number', min: 2, max: 120, value: st.autoWatchSeconds, onchange: (e) => set({ autoWatchSeconds: Math.max(2, Number(e.target.value) || 4) }) }), 'seconds'),
+        h('label', { class: 'check' }, h('input', { id: 'set-autoapply', type: 'checkbox', checked: st.autoApply, onchange: (e) => set({ autoApply: e.target.checked }) }), 'Apply scans straight to inventory without review (each can be undone below)'),
+        st.autoWatch ? watchLine() : null,
+        h('div', { class: 'muted small' }, 'Auto-scan reads a screen once it holds still for a moment, so open your Stash or an upgrade and wait a few seconds. It pauses while this tracker window has focus.'),
+        displays.length > 1 ? h('label', { class: 'field' }, 'Monitor the game runs on',
+          h('select', { id: 'set-display', onchange: (e) => set({ display: e.target.value }) }, h('option', { value: 'primary', selected: st.display === 'primary' }, 'Primary monitor'), displays.map((d) => h('option', { value: d.id, selected: st.display === d.id }, d.label)))) : null,
+        h('label', { class: 'field' }, 'Game window title contains (leave empty to scan the monitor no matter what is open)',
           h('input', { id: 'set-window', type: 'text', value: st.windowMatch, onchange: (e) => set({ windowMatch: e.target.value }) })))),
     h('div', { class: 'grid cols-2' },
       h('div', { class: 'panel' }, h('h2', {}, 'Scan history'),
@@ -300,6 +303,20 @@ function sync() {
   ];
 }
 
+function watchLine() {
+  const w = watch;
+  const msg = !w ? ['muted', 'Auto-scan is on. Waiting for its first look.'] : ({
+    'no-game': ['warn', 'Game window not found. Windows open now: ' + ((w.names || []).join(' · ') || 'none') + '. If the game is in that list, put part of its title in the box below, or clear the box to scan regardless.'],
+    'tracker-focused': ['muted', `Found “${w.game}”. Paused while this window has focus; switch to the game.`],
+    black: ['bad', `Found “${w.game}” but the screen captured black. Set the game to Fullscreen Borderless in its display settings.`],
+    moving: ['muted', `Found “${w.game}”. Screen is moving; waiting for a menu to hold still.`],
+    read: [w.counted ? 'good' : 'warn', `Read “${w.game}” at ${new Date(w.ts).toLocaleTimeString()}: ${w.items} item name${w.items === 1 ? '' : 's'}, ${w.counted} with counts.`],
+    error: ['bad', 'Auto-scan error: ' + w.error],
+  })[w.outcome];
+  return h('div', { class: 'row small' }, h('span', { class: msg[0], id: 'watch-line' }, msg[1]),
+    w?.hasCapture ? h('button', { class: 'btn tiny', onclick: async () => { const r = await api.lastWatch(); if (r) { pending = { ...r, mode: 'set', picks: r.items.map((i) => ({ id: i.id, count: i.count, use: i.count != null, need: i.need, occurrences: i.occurrences })), useCash: r.cash != null, cashValue: r.cash ?? r.cashCandidates[0] ?? null, useLevel: r.level != null }; render(); document.getElementById('view').scrollTop = 0; } } }, 'Show what it saw') : null);
+}
+
 // ---------- shell ----------
 const NAV = [['dashboard', 'Dashboard'], ['upgrades', 'FOB upgrades'], ['inventory', 'Inventory'], ['sync', 'Sync']];
 function render() {
@@ -314,7 +331,7 @@ function render() {
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); if (keep.pos != null) el.setSelectionRange(keep.pos, keep.pos); } }
   const btn = document.getElementById('scan-btn');
   btn.disabled = busy; btn.textContent = busy ? 'Reading screen…' : 'Scan game now';
-  document.getElementById('scan-state').textContent = `Hotkey: ${state.settings.hotkey || 'none'}${hotkeyOk ? '' : ' (not registered)'}${state.settings.autoWatch ? ' · auto-watch on' : ''}`;
+  document.getElementById('scan-state').textContent = `Hotkey: ${state.settings.hotkey || 'none'}${hotkeyOk ? '' : ' (not registered)'}${state.settings.autoWatch ? ' · auto-scan on' : ''}`;
 }
 
 document.getElementById('scan-btn').addEventListener('click', () => runScan('capture'));
@@ -323,8 +340,10 @@ window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
 
 api.onScanResult(receiveScan);
+api.onWatchStatus((w) => { const changed = !watch || watch.outcome !== w.outcome || w.outcome === 'read'; watch = w; if (changed && view === 'sync' && !document.activeElement?.matches?.('input[type=text],input[type=number]')) render(); });
 api.onScanStatus((s) => { busy = s.busy; render(); });
 const init = await api.init();
 ({ data, state } = init);
 hotkeyOk = init.hotkeyOk;
+displays = init.displays || [];
 render();

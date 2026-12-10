@@ -8,9 +8,11 @@ const { parseScan } = require('../shared/parse');
 const DEFAULT_SETTINGS = {
   hotkey: 'Control+Shift+F9',
   windowMatch: 'call of duty|modern warfare',
-  autoWatch: false,
-  autoWatchSeconds: 10,
-  autoApply: false,
+  autoWatch: true,
+  autoWatchSeconds: 4,
+  autoApply: true,
+  display: 'primary',
+  settingsVersion: 2,
 };
 const DEFAULT_STATE = { inventory: {}, completed: {}, cash: null, dmzLevel: null, lastSync: null, history: [], settings: DEFAULT_SETTINGS };
 
@@ -18,6 +20,8 @@ let win = null;
 let state = null;
 let watchTimer = null;
 let lastFrameSig = '';
+let lastScannedSig = '';
+let lastWatch = null;       // last auto-watch look, for the Sync page diagnostics
 let scanning = false;
 
 const statePath = () => path.join(app.getPath('userData'), 'state.json');
@@ -26,7 +30,10 @@ const userDataPath = () => path.join(app.getPath('userData'), 'gamedata.json');
 function loadState() {
   try {
     const s = JSON.parse(fs.readFileSync(statePath(), 'utf8'));
-    return { ...DEFAULT_STATE, ...s, settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}) } };
+    const settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
+    // v2 made hands-free scanning the default; move earlier installs onto it once.
+    if ((s.settings?.settingsVersion || 1) < 2) Object.assign(settings, { autoWatch: true, autoApply: true, autoWatchSeconds: 4, settingsVersion: 2 });
+    return { ...DEFAULT_STATE, ...s, settings };
   } catch { return structuredClone(DEFAULT_STATE); }
 }
 function saveState() {
@@ -42,18 +49,52 @@ function loadGameData() {
 }
 
 // ---------- capture ----------
-async function captureGame({ allowScreenFallback }) {
-  const display = screen.getPrimaryDisplay();
-  const size = { width: Math.round(display.size.width * display.scaleFactor), height: Math.round(display.size.height * display.scaleFactor) };
+function targetDisplay() {
+  const all = screen.getAllDisplays();
+  return all.find((d) => String(d.id) === String(state.settings.display)) || screen.getPrimaryDisplay();
+}
+const pixelSize = (d) => ({ width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) });
+
+function isBlack(image) {
+  if (!image || image.isEmpty()) return true;
+  const b = image.resize({ width: 64, height: 36, quality: 'good' }).toBitmap();
+  let sum = 0;
+  for (let i = 0; i < b.length; i += 4) sum += b[i] + b[i + 1] + b[i + 2];
+  return sum / (b.length / 4 * 3) < 4;
+}
+
+/** Title of the running game window, or null. Cheap: no thumbnails. */
+async function findGame() {
+  // Empty title filter = scan the monitor whether or not the game is detected.
+  if (!String(state.settings.windowMatch || '').trim()) return { game: 'any window', names: [] };
   let re;
   try { re = new RegExp(state.settings.windowMatch, 'i'); } catch { re = /call of duty/i; }
-  const windows = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: size });
-  const game = windows.find((s) => re.test(s.name) && !s.thumbnail.isEmpty());
-  if (game) return { image: game.thumbnail, source: game.name };
-  if (!allowScreenFallback) return null;
-  const screens = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
-  const primary = screens.find((s) => String(s.display_id) === String(display.id)) || screens[0];
-  return primary && !primary.thumbnail.isEmpty() ? { image: primary.thumbnail, source: 'Primary screen' } : null;
+  const windows = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 0, height: 0 } });
+  const names = windows.map((w) => w.name).filter((n) => n && n !== 'DMZ FOB Tracker');
+  return { game: names.find((n) => re.test(n)) || null, names };
+}
+
+// The whole monitor is captured through the desktop compositor, which is the
+// path that still works when the game runs fullscreen. A window thumbnail of a
+// fullscreen game usually comes back black.
+async function captureScreen() {
+  const d = targetDisplay();
+  const screens = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: pixelSize(d) });
+  const src = screens.find((s) => String(s.display_id) === String(d.id)) || screens[0];
+  return src && !isBlack(src.thumbnail) ? { image: src.thumbnail, source: 'Game screen' } : null;
+}
+async function captureWindow() {
+  let re;
+  try { re = new RegExp(state.settings.windowMatch, 'i'); } catch { re = /call of duty/i; }
+  const windows = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: pixelSize(targetDisplay()) });
+  const game = windows.find((s) => re.test(s.name) && !isBlack(s.thumbnail));
+  return game ? { image: game.thumbnail, source: game.name } : null;
+}
+/** preferWindow: used by the in-app button, where the screen would show the tracker itself. */
+async function captureGame({ preferWindow = false } = {}) {
+  const order = preferWindow ? [captureWindow, captureScreen] : [captureScreen, captureWindow];
+  for (const fn of order) { const got = await fn().catch(() => null); if (got) return got; }
+  return null;
 }
 
 // Light-on-dark game text reads better upscaled, greyscale and inverted.
@@ -75,9 +116,16 @@ function preprocess(image) {
 
 function frameSignature(image) {
   const b = image.resize({ width: 32, height: 18, quality: 'good' }).toBitmap();
-  let s = '';
-  for (let i = 0; i < b.length; i += 4) s += ((b[i] + b[i + 1] + b[i + 2]) / 3 / 32 | 0);
-  return s;
+  const sig = new Uint8Array(b.length / 4);
+  for (let i = 0; i < b.length; i += 4) sig[i / 4] = (b[i] + b[i + 1] + b[i + 2]) / 3;
+  return sig;
+}
+// Same screen if under 4% of cells moved noticeably (tolerates animated menu backgrounds).
+function sameFrame(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 24) diff++;
+  return diff <= a.length * 0.04;
 }
 
 async function scanImage(image, source) {
@@ -94,7 +142,7 @@ async function runScan(kind, getImage) {
   win?.webContents.send('scan-status', { busy: true, kind });
   try {
     const got = await getImage();
-    if (!got) return { error: 'Could not capture the game window. Is the game running in borderless/windowed fullscreen?' };
+    if (!got) return { error: 'The screen came back black. Windows is blocking capture of this fullscreen mode; switch the game to Fullscreen Borderless in its display settings.' };
     return await scanImage(got.image, got.source);
   } catch (e) {
     return { error: String(e?.message || e) };
@@ -105,20 +153,41 @@ async function runScan(kind, getImage) {
 }
 
 async function hotkeyScan() {
-  const r = await runScan('hotkey', () => captureGame({ allowScreenFallback: true }));
+  const r = await runScan('hotkey', () => captureGame());
   win?.webContents.send('scan-result', { ...r, trigger: 'hotkey' });
 }
 
+function reportWatch(info) {
+  lastWatch = { ...(info.result ? {} : { result: lastWatch?.result }), ...info, ts: Date.now() };
+  const { result, ...light } = lastWatch;
+  win?.webContents.send('watch-status', { ...light, hasCapture: !!result });
+}
+
+// Auto-watch: look at the game's monitor every few seconds. Gameplay keeps
+// moving, menus hold still, so only a frame that has settled gets read.
 async function watchTick() {
-  if (scanning) return;
-  const got = await captureGame({ allowScreenFallback: false }).catch(() => null);
-  if (!got) return;
-  const sig = frameSignature(got.image);
-  if (sig === lastFrameSig) return;
-  lastFrameSig = sig;
-  const r = await runScan('watch', async () => got);
-  // Only inventory-looking screens are worth surfacing.
-  if (!r.error && r.items.filter((i) => i.count != null).length >= 3) win?.webContents.send('scan-result', { ...r, trigger: 'watch' });
+  if (scanning || !win) return;
+  try {
+    const { game, names } = await findGame();
+    if (!game) return reportWatch({ outcome: 'no-game', names: names.slice(0, 12) });
+    if (win.isFocused()) return reportWatch({ outcome: 'tracker-focused', game });
+    const got = await captureGame();
+    if (!got) return reportWatch({ outcome: 'black', game });
+    const sig = frameSignature(got.image);
+    const settled = sameFrame(sig, lastFrameSig);
+    lastFrameSig = sig;
+    if (!settled) return reportWatch({ outcome: 'moving', game });
+    if (sameFrame(sig, lastScannedSig)) return;            // already read this screen
+    lastScannedSig = sig;
+    const r = await runScan('watch', async () => got);
+    if (r.error) return reportWatch({ outcome: 'error', game, error: r.error });
+    const counted = r.items.filter((i) => i.count != null).length;
+    reportWatch({ outcome: 'read', game, items: r.items.length, counted, result: r });
+    // Only inventory-looking screens are worth applying.
+    if (counted >= 3) win?.webContents.send('scan-result', { ...r, trigger: 'watch' });
+  } catch (e) {
+    reportWatch({ outcome: 'error', error: String(e?.message || e) });
+  }
 }
 
 function applySettings() {
@@ -129,19 +198,23 @@ function applySettings() {
   }
   clearInterval(watchTimer);
   watchTimer = null;
-  if (state.settings.autoWatch) watchTimer = setInterval(watchTick, Math.max(5, Number(state.settings.autoWatchSeconds) || 10) * 1000);
+  if (state.settings.autoWatch) watchTimer = setInterval(watchTick, Math.max(2, Number(state.settings.autoWatchSeconds) || 4) * 1000);
   return { hotkeyOk };
 }
 
 // ---------- IPC ----------
-ipcMain.handle('init', () => ({ data: loadGameData(), state, version: app.getVersion(), ...applySettings() }));
+ipcMain.handle('init', () => ({
+  data: loadGameData(), state, version: app.getVersion(), ...applySettings(),
+  displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), label: `Monitor ${i + 1} (${pixelSize(d).width}×${pixelSize(d).height})${d.id === screen.getPrimaryDisplay().id ? ', primary' : ''}` })),
+}));
+ipcMain.handle('last-watch', () => lastWatch?.result || null);
 ipcMain.handle('save-state', (_e, next) => {
   const settingsChanged = JSON.stringify(next.settings) !== JSON.stringify(state.settings);
   state = { ...DEFAULT_STATE, ...next, settings: { ...DEFAULT_SETTINGS, ...(next.settings || {}) } };
   saveState();
   return settingsChanged ? applySettings() : {};
 });
-ipcMain.handle('scan-capture', () => runScan('capture', () => captureGame({ allowScreenFallback: true })));
+ipcMain.handle('scan-capture', () => runScan('capture', () => captureGame({ preferWindow: true })));
 ipcMain.handle('scan-bytes', (_e, { bytes, source }) => runScan('image', async () => {
   const image = nativeImage.createFromBuffer(Buffer.from(bytes));
   if (image.isEmpty()) throw new Error('That is not a readable image.');

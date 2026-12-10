@@ -9,25 +9,29 @@ you can build now, what to bring home next, and what is safe to sell.
 Activision does not expose DMZ stash or FOB data through any account API, so the
 tracker reads it off your screen instead:
 
-1. Open your Stash or a FOB upgrade screen in game.
-2. Press the scan hotkey (default `Ctrl+Shift+F9`).
-3. The tracker captures the game window, reads item names and counts with
-   offline OCR, and shows what it found for review before applying.
+1. Open your Stash or a FOB upgrade screen in game and leave it up for a few seconds.
+2. Auto-scan (on by default) looks at the game's monitor every few seconds and
+   reads any screen that holds still, using offline OCR.
+3. Item counts, cash and DMZ level go straight into the tracker. Every scan is
+   listed on the Sync page and can be undone.
 
 It only looks at pixels, the same as a screenshot. It never reads game memory,
 injects anything, or touches game files. Nothing leaves your PC.
 
-Other ways to feed it: **Paste screenshot** (`Win+Shift+S`, then `Ctrl+V` in the
-app), drop an image file on the Sync page, or edit counts by hand in Inventory.
+The whole monitor is captured, so fullscreen works. If Windows hands back a
+black frame for exclusive fullscreen, switch the game to Fullscreen Borderless.
+The Sync page shows what auto-scan is doing and a **Show what it saw** button.
 
-Options on the Sync page: apply scans without review, and auto-watch, which
-checks the game window every few seconds and picks up inventory screens on its own.
+Other ways to feed it: the hotkey (`Ctrl+Shift+F9`) forces a read, **Paste
+screenshot** (`Win+Shift+S`, then `Ctrl+V` in the app), dropping an image file
+on the Sync page, or editing counts by hand in Inventory.
 
 ### Limits
 
 - Item names must be visible as text. An icon-only grid cannot be read.
-- Run the game in borderless or windowed fullscreen; exclusive fullscreen often
-  captures black.
+- Auto-scan pauses while the tracker window itself has focus.
+- A scan replaces the count of each item it sees, so a stash split across
+  several pages needs every page shown.
 - Built upgrade tiers are not detected from the screen. Tick them once on the
   FOB upgrades page; after that use **Mark built**, which also spends the materials.
 - The scanner was tuned on mock screens, not real MW4 captures. If a real
