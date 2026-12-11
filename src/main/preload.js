@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('api', {
   exportState: () => ipcRenderer.invoke('export-state'),
   importState: () => ipcRenderer.invoke('import-state'),
   openDataFolder: () => ipcRenderer.invoke('open-data-folder'),
+  teachIcon: (icon) => ipcRenderer.invoke('teach-icon', icon),
+  resetStashRead: () => ipcRenderer.invoke('reset-stash-read'),
   openLog: () => ipcRenderer.invoke('open-log'),
   lastWatch: () => ipcRenderer.invoke('last-watch'),
   onWatchStatus: (fn) => ipcRenderer.on('watch-status', (_e, s) => fn(s)),

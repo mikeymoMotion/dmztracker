@@ -4,8 +4,10 @@ const api = window.api;
 let data, state, hotkeyOk = true, displays = [], watch = null;
 let view = 'dashboard';
 let pending = null;            // scan result awaiting review
+let unknownIcons = [];         // icons the last scan could not name
+let stashRead = null;          // progress of the current Stash read
 let busy = false;
-const filters = { q: '', kind: 'all', only: 'all' };
+const filters = { q: '', kind: 'fob', only: 'all' };
 
 // ---------- tiny DOM helper ----------
 function h(tag, attrs, ...kids) {
@@ -81,18 +83,25 @@ async function runScan(kind, arg) {
 
 function receiveScan(r) {
   if (r.error) { toast(r.error); if (r.trigger === 'hotkey') api.notify('DMZ FOB Tracker', r.error); return; }
+  const extra = {};
+  if (r.kind === 'tiles') {
+    // Tile scans arrive as finished picks; give them the shape the text scans have.
+    r.items = r.picks.map((p) => ({ id: p.id, count: p.count, need: null, occurrences: p.stacks, mode: p.mode, from: p.from }));
+    unknownIcons = r.unknown; stashRead = r.stash;
+    extra.zeroIds = r.stash?.zeroIds || []; extra.stash = r.stash?.header || null;
+  }
   const counted = r.items.filter((i) => i.count != null);
   const background = r.trigger !== 'manual';
-  if (background && state.settings.autoApply && counted.length) {
+  if (background && state.settings.autoApply && (counted.length || r.kind === 'tiles')) {
     const before = state;
-    const next = applyScan(state, { picks: counted, cash: r.cash, level: r.level, source: r.trigger });
+    const next = applyScan(state, { picks: counted, cash: r.cash, level: r.level, source: r.trigger, ...extra });
     const n = next.history[0].changes.length;
-    if (r.trigger === 'watch' && !n && next.cash === before.cash) return; // nothing new on screen
+    if (r.trigger === 'watch' && !n && next.cash === before.cash) { if (view === 'sync') render(); return; } // nothing new on screen
     commit(next);
     api.notify('DMZ FOB Tracker', `Read ${counted.length} items, ${n} changed.`);
     return;
   }
-  if (!r.items.length && r.cash == null && r.level == null) {
+  if (!r.items.length && r.cash == null && r.level == null && !(r.unknown || []).length) {
     const msg = 'No DMZ items found in that image. Open your Stash or a FOB upgrade screen and scan again.';
     toast(msg); if (r.trigger === 'hotkey') api.notify('DMZ FOB Tracker', msg);
     pending = { ...r, picks: [] }; view = 'sync'; render();
@@ -100,7 +109,8 @@ function receiveScan(r) {
   }
   pending = {
     ...r, mode: 'set',
-    picks: r.items.map((i) => ({ id: i.id, count: i.count, use: i.count != null, need: i.need, occurrences: i.occurrences })),
+    picks: r.items.map((i) => ({ id: i.id, count: i.count, use: i.count != null, need: i.need, occurrences: i.occurrences, mode: i.mode, from: i.from })),
+    extra,
     useCash: r.cash != null, cashValue: r.cash ?? r.cashCandidates[0] ?? null,
     useLevel: r.level != null,
   };
@@ -113,7 +123,7 @@ function applyPending() {
   const p = pending;
   const next = applyScan(state, {
     picks: p.picks.filter((x) => x.use && x.count != null),
-    cash: p.useCash ? p.cashValue : null, level: p.useLevel ? p.level : null, mode: p.mode, source: p.source,
+    cash: p.useCash ? p.cashValue : null, level: p.useLevel ? p.level : null, mode: p.mode, source: p.source, ...(p.extra || {}),
   });
   pending = null;
   const n = next.history[0].changes.length;
@@ -143,6 +153,7 @@ function dashboard(s) {
         h('span', { class: 'muted small' }, upcoming[0] ? `Next unlock at ${upcoming[0].level}` : 'All level unlocks reached')),
       statTile('Cash', h('input', { id: 'cash', type: 'number', min: 0, step: 1000, value: state.cash ?? '', placeholder: '—', 'aria-label': 'Cash', onchange: (e) => patch({ cash: e.target.value === '' ? null : Number(e.target.value) }) }),
         h('span', { class: 'small ' + (overCap ? 'warn' : 'muted') }, `Bank cap ${fmtCash(cap)}${overCap ? ' reached' : ''} · ${fmtCash(s.cashNeed)} still to spend`)),
+      state.stash?.items ? statTile('Stash', h('span', { class: 'num' }, `${state.stash.items[0]} / ${state.stash.items[1]}`), h('span', { class: 'small ' + (state.stash.items[1] - state.stash.items[0] <= 5 ? 'warn' : 'muted') }, `item slots used` + (state.stash.weapons ? ` · weapons ${state.stash.weapons[0]} / ${state.stash.weapons[1]}` : ''))) : null,
       statTile('FOB upgrades', h('span', { class: 'num' }, `${s.doneTiers} / ${s.totalTiers}`), bar(s.tierPct)),
       statTile('Materials in hand', h('span', { class: 'num' }, Math.round(s.materialPct * 100) + '%'), [bar(s.materialPct, 'good'), h('span', { class: 'muted small' }, 'of everything the remaining upgrades cost')])),
     h('div', { class: 'grid cols-2' },
@@ -201,7 +212,8 @@ function inventory(s) {
   let rows = [...s.needs].sort((a, b) => (a.kind < b.kind ? 1 : a.kind > b.kind ? -1 : 0) || order.indexOf(a.rarity) - order.indexOf(b.rarity) || a.name.localeCompare(b.name));
   const q = filters.q.trim().toLowerCase();
   if (q) rows = rows.filter((r) => r.name.toLowerCase().includes(q));
-  if (filters.kind !== 'all') rows = rows.filter((r) => r.kind === filters.kind);
+  if (filters.kind === 'fob') rows = rows.filter((r) => r.kind !== 'gear' || r.need > 0);
+  else if (filters.kind !== 'all') rows = rows.filter((r) => r.kind === filters.kind);
   if (filters.only === 'missing') rows = rows.filter((r) => r.missing > 0);
   if (filters.only === 'surplus') rows = rows.filter((r) => r.surplus > 0);
   if (filters.only === 'held') rows = rows.filter((r) => r.have > 0);
@@ -210,20 +222,20 @@ function inventory(s) {
     h('div', { class: 'head' }, h('h1', {}, 'Inventory'),
       h('div', { class: 'row' },
         h('input', { id: 'inv-search', type: 'search', placeholder: 'Search items', value: filters.q, 'aria-label': 'Search items', oninput: (e) => { filters.q = e.target.value; render(); } }),
-        sel('inv-kind', 'kind', [['all', 'All types'], ['ingredient', 'Ingredients'], ['valuable', 'Valuables']]),
+        sel('inv-kind', 'kind', [['fob', 'FOB materials'], ['ingredient', 'Ingredients'], ['valuable', 'Valuables'], ['gear', 'Gear and consumables'], ['all', 'Everything']]),
         sel('inv-only', 'only', [['all', 'Everything'], ['missing', 'Still missing'], ['held', 'In stash'], ['surplus', 'Surplus']]))),
     h('div', { class: 'panel table-wrap' }, h('table', {},
       h('thead', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Type'), h('th', { class: 'r' }, 'Have'), h('th', { class: 'r' }, 'Still needed'), h('th', { class: 'r' }, 'Missing'), h('th', {}, 'Used in'))),
       h('tbody', {}, rows.map((r) => h('tr', {},
         h('td', {}, h('span', { class: 'row', style: { flexWrap: 'nowrap' } }, h('span', { class: 'dot ' + r.rarity, title: r.rarity }), r.name)),
-        h('td', { class: 'muted' }, r.kind === 'ingredient' ? 'Ingredient' : 'Valuable'),
+        h('td', { class: 'muted' }, r.category || r.kind),
         h('td', { class: 'r' }, h('span', { class: 'stepper' },
           h('button', { class: 'btn tiny', 'aria-label': `One fewer ${r.name}`, onclick: () => setCount(r.id, r.have - 1) }, '−'),
           h('input', { id: 'have-' + r.id, type: 'number', min: 0, value: r.have, 'aria-label': `${r.name} count`, onchange: (e) => setCount(r.id, e.target.value) }),
           h('button', { class: 'btn tiny', 'aria-label': `One more ${r.name}`, onclick: () => setCount(r.id, r.have + 1) }, '+'))),
         h('td', { class: 'r num' }, r.need || h('span', { class: 'muted' }, '0')),
         h('td', { class: 'r num' }, r.missing ? h('span', { class: 'bad' }, r.missing) : r.surplus ? h('span', { class: 'good' }, '+' + r.surplus) : h('span', { class: 'good' }, r.need ? 'covered' : '—')),
-        h('td', { class: 'muted small' }, r.usedIn.map((u) => `${u.track} ${u.label} ×${u.qty}`).join(' · ') || 'No remaining upgrade'))),
+        h('td', { class: 'muted small' }, r.usedIn.map((u) => `${u.track} ${u.label} ×${u.qty}`).join(' · ') || (r.kind === 'gear' ? '' : 'No remaining upgrade')))),
         rows.length ? null : h('tr', {}, h('td', { colSpan: 6, class: 'muted' }, 'No items match these filters.'))))),
   ];
 }
@@ -236,19 +248,20 @@ function review() {
     h('div', { class: 'grid cols-2' },
       h('div', {}, h('img', { class: 'preview', src: p.preview, alt: 'Scanned screenshot' }),
         h('details', {}, h('summary', { class: 'muted small' }, 'Text the scanner read'), h('pre', {}, p.text || '(nothing)'))),
-      !any ? h('div', { class: 'note' }, 'No item names were recognised. The scanner needs item names visible as text, for example the Stash list or a FOB upgrade’s requirements. Icon-only grids cannot be read yet.') :
+      !any ? h('div', { class: 'note' }, (p.unknown || []).length ? 'Item tiles were found but none of their icons are known yet. Name them under “Icons to name” below.' : 'No item tiles or item names were found in this image. Open your Stash or a list at the 3D Printer and scan again.') :
       h('div', { class: 'list' },
         p.picks.length ? h('div', { class: 'table-wrap' }, h('table', {},
           h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Item'), h('th', { class: 'r' }, 'Now'), h('th', { class: 'r' }, 'Scanned'))),
           h('tbody', {}, p.picks.map((x, i) => { const it = itemById(x.id); const cur = state.inventory[x.id] || 0; return h('tr', {},
             h('td', {}, h('input', { id: 'pick-' + i, type: 'checkbox', checked: x.use, 'aria-label': `Apply ${it.name}`, onchange: (e) => { x.use = e.target.checked; } })),
-            h('td', {}, h('span', { class: 'dot ' + it.rarity }), ' ', it.name, x.count == null ? h('div', { class: 'warn small' }, 'Count not readable. Type it in.') : x.occurrences > 1 && x.need == null ? h('div', { class: 'muted small' }, `${x.occurrences} stacks added together`) : null),
+            h('td', {}, h('span', { class: 'dot ' + it.rarity }), ' ', it.name, x.count == null ? h('div', { class: 'warn small' }, 'Count not readable. Type it in.') : x.from === 'list' ? h('div', { class: 'muted small' }, 'Total shown in the list') : x.occurrences > 1 && x.need == null ? h('div', { class: 'muted small' }, `${x.occurrences} stacks added together`) : null),
             h('td', { class: 'r num muted' }, cur),
             h('td', { class: 'r' }, h('input', { id: 'pickn-' + i, type: 'number', min: 0, value: x.count ?? '', 'aria-label': `${it.name} scanned count`, onchange: (e) => { x.count = e.target.value === '' ? null : Number(e.target.value); x.use = x.count != null; render(); } }))); })))) : null,
         p.cashCandidates?.length ? h('label', { class: 'check item' }, h('input', { id: 'use-cash', type: 'checkbox', checked: p.useCash, onchange: (e) => { p.useCash = e.target.checked; } }), 'Set cash to',
           p.cashCandidates.length > 1 ? h('select', { id: 'cash-pick', onchange: (e) => { p.cashValue = Number(e.target.value); } }, p.cashCandidates.map((c) => h('option', { value: c, selected: c === p.cashValue }, '$' + c.toLocaleString('en-US')))) : h('b', { class: 'num' }, '$' + p.cashValue.toLocaleString('en-US')),
           p.cashCandidates.length > 1 ? h('span', { class: 'muted small' }, 'Several amounts on screen. Pick your wallet.') : null) : null,
         p.level != null ? h('label', { class: 'check item' }, h('input', { id: 'use-level', type: 'checkbox', checked: p.useLevel, onchange: (e) => { p.useLevel = e.target.checked; } }), 'Set DMZ level to ', h('b', {}, p.level)) : null,
+        p.kind === 'tiles' ? h('div', { class: 'row item' }, h('button', { id: 'apply-scan', class: 'btn primary', onclick: applyPending }, 'Apply to inventory')) :
         h('div', { class: 'row item' },
           h('select', { id: 'scan-mode', 'aria-label': 'How to apply', onchange: (e) => { p.mode = e.target.value; } },
             h('option', { value: 'set', selected: p.mode === 'set' }, 'Replace counts with scanned values'),
@@ -266,9 +279,10 @@ function sync() {
     h('div', { class: 'head' }, h('h1', {}, 'Sync'), h('span', { class: 'muted' }, 'Last sync: ', ago(state.lastSync))),
     pending ? review() : null,
     watchPanel(),
+    teachPanel(),
     h('div', { class: 'grid cols-2' },
       h('div', { class: 'panel' }, h('h2', {}, 'Read from the game'),
-        h('p', { class: 'muted', style: { margin: 0, maxWidth: '65ch' } }, 'Open your Stash or a FOB upgrade screen in game and leave it up for a few seconds. The tracker reads item names and counts off the screen by itself; the hotkey forces a read. It never touches game memory or files.'),
+        h('p', { class: 'muted', style: { margin: 0, maxWidth: '65ch' } }, 'Open a list at the 3D Printer (each row shows the total you own) or scroll slowly through your Stash. The tracker reads the item tiles off the screen by itself; the hotkey forces a read. It never touches game memory or files.'),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', disabled: busy, onclick: () => runScan('capture') }, 'Capture game now'),
           h('button', { class: 'btn', disabled: busy, onclick: () => runScan('clipboard') }, 'Paste screenshot'),
@@ -311,8 +325,9 @@ function watchText() {
   const n = `capture #${w.captures} at ${at}`;
   return ({
     black: ['bad', `Capture at ${at} came back black. Set the game to Fullscreen Borderless in its display settings.`],
-    captured: ['good', `Auto-scan running: ${n}.` + (w.items != null ? ` Last read found ${w.items} item name${w.items === 1 ? '' : 's'}, ${w.counted} with counts.` : '')],
-    read: [w.counted ? 'good' : 'warn', `Auto-scan running: ${n}. Read ${w.items} item name${w.items === 1 ? '' : 's'}, ${w.counted} with counts.`],
+    captured: ['good', `Auto-scan running: ${n}.` + (w.items != null ? ` Last read found ${w.items} item${w.items === 1 ? '' : 's'}.` : '')],
+    read: [w.counted ? 'good' : 'warn', `Auto-scan running: ${n}. Read ${w.items} item${w.items === 1 ? '' : 's'}` + (w.unknownIcons ? `, ${w.unknownIcons} icon${w.unknownIcons === 1 ? '' : 's'} to name.` : '.')],
+    'no-tiles': ['muted', `Auto-scan running: ${n}. No item tiles on screen right now.`],
     self: ['muted', `Auto-scan running: ${n}. It is looking at this tracker window; switch to the game.`],
     error: ['bad', `Auto-scan error at ${at}: ${w.error}`],
   })[w.outcome] || ['muted', n];
@@ -321,6 +336,7 @@ function watchPanel() {
   const [cls, text] = watchText();
   return h('div', { class: 'panel' }, h('h2', {}, 'Auto-scan: latest capture'),
     h('div', { id: 'watch-line', class: cls }, text),
+    stashLine(),
     h('img', { id: 'watch-img', class: 'preview', alt: 'Latest automatic capture of the game screen', src: watch?.preview || '', hidden: !watch?.preview }),
     h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: async () => { const r = await api.lastWatch(); if (!r) { toast('Nothing has been read yet.'); return; } pending = { ...r, mode: 'set', picks: r.items.map((i) => ({ id: i.id, count: i.count, use: i.count != null, need: i.need, occurrences: i.occurrences })), useCash: r.cash != null, cashValue: r.cash ?? r.cashCandidates[0] ?? null, useLevel: r.level != null }; render(); document.getElementById('view').scrollTop = 0; } }, 'Show what it read'),
@@ -335,6 +351,38 @@ function updateWatchDom() {
   if (line) { line.className = cls; line.textContent = text; }
   const img = document.getElementById('watch-img');
   if (img && watch?.preview) { img.src = watch.preview; img.hidden = false; }
+}
+
+function stashLine() {
+  const s = stashRead;
+  if (!s) return null;
+  const total = s.expected != null ? ` of ${s.expected}` : '';
+  const msg = s.complete
+    ? (s.unknown ? `Whole Stash read (${s.tiles} stacks). ${s.unknown} stack${s.unknown === 1 ? ' has' : 's have'} an icon that needs naming, so nothing was zeroed.` : `Whole Stash read: ${s.tiles} stacks. Counts are exact.`)
+    : `Stash read so far: ${s.tiles}${total} stacks. Scroll slowly through the rest; until every stack is seen, counts are only raised, never lowered.`;
+  return h('div', { class: 'row small' }, h('span', { id: 'stash-line', class: s.complete && !s.unknown ? 'good' : 'warn' }, msg),
+    h('button', { class: 'btn tiny', onclick: async () => { await api.resetStashRead(); stashRead = null; render(); } }, 'Start over'));
+}
+function teachPanel() {
+  if (!unknownIcons.length) return null;
+  const order = data.rarities;
+  return h('div', { class: 'panel' }, h('h2', {}, `Icons to name (${unknownIcons.length})`),
+    h('div', { class: 'muted small', style: { maxWidth: '75ch' } }, 'The scanner found these tiles but does not know the item yet. Pick the item once and it is recognised from then on. Icons are also learned automatically whenever they appear in a 3D Printer or vendor list, where the name is written next to them.'),
+    h('div', { class: 'list' }, unknownIcons.map((u, i) => {
+      const same = data.items.filter((it) => it.rarity === u.rarity), rest = data.items.filter((it) => it.rarity !== u.rarity);
+      const opt = (it) => h('option', { value: it.id }, `${it.name} (${it.category})`);
+      const sel = h('select', { id: 'teach-' + i, 'aria-label': 'Item for this icon' }, h('option', { value: '' }, 'Choose item…'),
+        h('optgroup', { label: `Same colour (${u.rarity})` }, same.sort((a, b) => a.name.localeCompare(b.name)).map(opt)),
+        h('optgroup', { label: 'Everything else' }, rest.sort((a, b) => order.indexOf(a.rarity) - order.indexOf(b.rarity) || a.name.localeCompare(b.name)).map(opt)));
+      return h('div', { class: 'item' }, h('img', { class: 'icon-crop ' + u.rarity, src: u.crop, alt: 'Unrecognised icon' }),
+        h('span', { class: 'muted small', style: { width: '120px' } }, `${u.n} stack${u.n === 1 ? '' : 's'}, ${u.count} total`), h('span', { class: 'grow' }, sel),
+        h('button', { class: 'btn', onclick: async () => {
+          if (!sel.value) { toast('Choose which item this icon is first.'); return; }
+          await api.teachIcon({ fp: u.fp, rarity: u.rarity, id: sel.value });
+          unknownIcons = unknownIcons.filter((q) => q !== u); stashRead = null; render();
+          toast(`Learned ${itemById(sel.value).name}. It is counted from the next scan.`);
+        } }, 'Save'));
+    })));
 }
 
 // ---------- shell ----------

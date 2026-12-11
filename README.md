@@ -27,17 +27,31 @@ Other ways to feed it: the hotkey (`Ctrl+Shift+F9`) forces a read, **Paste
 screenshot** (`Win+Shift+S`, then `Ctrl+V` in the app), dropping an image file
 on the Sync page, or editing counts by hand in Inventory.
 
+### What it reads
+
+- **Stash grid** (icons with a number, no names): each tile is found by its
+  rarity bar, the icon is matched against a library of known icons and the
+  stack number is read. Scroll slowly; overlapping views are stitched so no
+  stack is counted twice. When the stitched tile count equals the `N/130 ITEMS`
+  header the read is complete and counts are replaced; until then counts are
+  only raised.
+- **3D Printer lists** (icon, name, total owned): the name and total are read
+  directly, and the icon is learned so it is recognised in the Stash later.
+- **Icons to name**: tiles whose icon is not known yet are listed on the Sync
+  page. Pick the item once and it is recognised from then on.
+
 ### Limits
 
-- Item names must be visible as text. An icon-only grid cannot be read.
+- Locked (greyed-out) printer rows are skipped.
+- The tile the cursor is on is drawn larger by the game and is usually not
+  recognised; move the cursor off the grid.
+- Keys and a few valuables are not in the bundled icon library and need naming once.
+- The digits 7 and 8 were not in the screenshots used for tuning, so counts
+  containing them are marked for review if the match is weak.
 - Auto-scan ignores captures of the tracker's own window.
-- A scan replaces the count of each item it sees, so a stash split across
-  several pages needs every page shown.
 - Built upgrade tiers are not detected from the screen. Tick them once on the
   FOB upgrades page; after that use **Mark built**, which also spends the materials.
-- The scanner was tuned on mock screens, not real MW4 captures. If a real
-  screen reads badly, the Sync page shows the raw text it saw, which is what is
-  needed to tune it.
+- Tuned on 1440p crops of the real game. Other resolutions scale, but are untested.
 
 ## Install
 

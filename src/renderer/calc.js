@@ -74,7 +74,7 @@ export function summary(data, state) {
     materialPct: need ? covered / need : 1,
     cashNeed,
     ready: tracks.flatMap((t) => t.tiers.filter((x) => x.status === 'ready').map((x) => ({ track: t, tier: x }))),
-    safeToSell: needs.filter((e) => e.surplus > 0),
+    safeToSell: needs.filter((e) => e.surplus > 0 && e.kind !== 'gear'),
   };
 }
 
@@ -92,16 +92,20 @@ export function levelUnlocks(data, level) {
  * mode 'set' replaces counts, 'add' adds (for a second stash page).
  * Returns the new state with an undo entry in history.
  */
-export function applyScan(state, { picks, cash, level, mode = 'set', source = 'scan' }) {
+export function applyScan(state, { picks, cash, level, mode = 'set', source = 'scan', zeroIds = [], stash = null }) {
   const next = structuredClone(state);
   next.inventory ||= {};
   const changes = [];
   for (const p of picks) {
     if (p.count == null || Number.isNaN(p.count)) continue;
     const before = next.inventory[p.id] || 0;
-    const after = Math.max(0, mode === 'add' ? before + p.count : p.count);
+    const how = p.mode || mode;                      // 'max': a partial Stash read can only raise a count
+    const after = Math.max(0, how === 'add' ? before + p.count : how === 'max' ? Math.max(before, p.count) : p.count);
     if (after !== before) { changes.push({ id: p.id, before, after }); next.inventory[p.id] = after; }
   }
+  // After a complete Stash read, anything not seen is gone.
+  for (const id of zeroIds) if (next.inventory[id]) { changes.push({ id, before: next.inventory[id], after: 0 }); next.inventory[id] = 0; }
+  if (stash) next.stash = stash;
   const prev = { cash: state.cash ?? null, dmzLevel: state.dmzLevel ?? null };
   if (cash != null) next.cash = cash;
   if (level != null) next.dmzLevel = level;

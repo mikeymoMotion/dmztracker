@@ -4,6 +4,11 @@ const path = require('path');
 const fs = require('fs');
 const ocr = require('./ocr');
 const { parseScan } = require('../shared/parse');
+const scanner = require('../shared/scanner');
+const vision = require('../shared/vision');
+const stash = require('../shared/stash');
+const DIGITS = require('../shared/digits.json').digits;
+const BUNDLED_ICONS = require('../shared/icons.json').icons;
 
 const DEFAULT_SETTINGS = {
   hotkey: 'Control+Shift+F9',
@@ -20,13 +25,27 @@ let win = null;
 let state = null;
 let watchTimer = null;
 let lastScannedSig = null;
-let lastOcrAt = 0;
 let watchBusy = false;
 let watchCaptures = 0;
 let lastWatch = null;       // last auto-watch look, for the Sync page diagnostics
 let scanning = false;
+let userIcons = null;       // icons learned on this PC (list rows) or taught by hand
+let stashSession = stash.newSession();
 
 const statePath = () => path.join(app.getPath('userData'), 'state.json');
+const iconsPath = () => path.join(app.getPath('userData'), 'icons.json');
+function loadIcons() {
+  if (!userIcons) { try { userIcons = JSON.parse(fs.readFileSync(iconsPath(), 'utf8')).icons || []; } catch { userIcons = []; } }
+  return userIcons;
+}
+/** Remember an icon. Returns true if it was new. */
+function learnIcon({ id, rarity, fp }) {
+  const all = [...loadIcons(), ...BUNDLED_ICONS];
+  if (all.some((e) => e.id === id && vision.similarity(e.fp, fp) > 0.95)) return false;
+  userIcons.push({ id, rarity, fp });
+  fs.writeFileSync(iconsPath(), JSON.stringify({ icons: userIcons }));
+  return true;
+}
 const userDataPath = () => path.join(app.getPath('userData'), 'gamedata.json');
 
 function loadState() {
@@ -46,8 +65,12 @@ function saveState() {
 // A gamedata.json in the user data folder overrides the bundled one, so costs
 // can be corrected after a game patch without rebuilding the app.
 function loadGameData() {
-  try { return { ...JSON.parse(fs.readFileSync(userDataPath(), 'utf8')), custom: true }; }
-  catch { return require('../shared/gamedata.json'); }
+  let data;
+  try { data = { ...JSON.parse(fs.readFileSync(userDataPath(), 'utf8')), custom: true }; }
+  catch { data = structuredClone(require('../shared/gamedata.json')); }
+  // Gear rarity is not in the data file; take it from the colour bar of a known icon.
+  for (const it of data.items) if (!it.rarity) it.rarity = [...BUNDLED_ICONS, ...loadIcons()].find((e) => e.id === it.id)?.rarity || 'common';
+  return data;
 }
 
 // ---------- capture ----------
@@ -130,22 +153,62 @@ function sameFrame(a, b) {
   return diff <= a.length * 0.04;
 }
 
-async function scanImage(image, source) {
-  const { png } = preprocess(image);
-  const lines = await ocr.recognize(png);
-  const result = parseScan(lines, loadGameData().items);
-  const preview = image.resize({ width: Math.min(960, image.getSize().width) }).toJPEG(70);
-  return { ...result, source, ts: Date.now(), preview: 'data:image/jpeg;base64,' + preview.toString('base64') };
+const jpegUrl = (image, width, q = 70) => 'data:image/jpeg;base64,' + image.resize({ width: Math.min(width, image.getSize().width) }).toJPEG(q).toString('base64');
+
+async function ocrLine(img, rect, scale = 2) {
+  const c = scanner.cropForOcr(img, rect);
+  const png = nativeImage.createFromBitmap(c.data, { width: c.width, height: c.height }).resize({ width: c.width * scale, quality: 'best' }).toPNG();
+  return ocr.recognizeLine(png);
 }
 
-async function runScan(kind, getImage) {
+/**
+ * Read one capture. The Stash grid and the printer/vendor lists are read from
+ * their item tiles; only if a manual scan shows no tiles at all does it fall
+ * back to plain text reading.
+ */
+async function scanImage(image, source, { textFallback = true } = {}) {
+  const { width, height } = image.getSize();
+  const img = { data: image.toBitmap(), width, height, bgr: true };
+  const data = loadGameData();
+  const r = await scanner.analyze(img, { items: data.items, library: [...loadIcons(), ...BUNDLED_ICONS], digits: DIGITS, ocrLine });
+  const base = { source, ts: Date.now(), preview: jpegUrl(image, 960) };
+  if (!r.tiles) {
+    if (!textFallback) return { ...base, kind: 'none', picks: [], unknown: [] };
+    const { png } = preprocess(image);
+    return { ...parseScan(await ocr.recognize(png), data.items), ...base, kind: 'text' };
+  }
+  let learnedNew = 0;
+  for (const l of r.learned) if (learnIcon(l)) learnedNew++;
+
+  const picks = new Map();          // id -> {id, count, sure, mode, from}
+  let info = null;
+  if (r.grid) {
+    const m = stash.merge(stashSession, { rows: r.grid.rows, header: r.header });
+    stashSession = m.session;
+    const t = stash.totals(stashSession);
+    info = { tiles: t.tiles, expected: t.expected, complete: t.complete, unknown: t.unknown, how: m.how, header: stashSession.header };
+    // A fully read Stash is the truth; a partial one can only raise counts.
+    for (const e of t.items) picks.set(e.id, { id: e.id, count: e.sure ? e.count : null, sure: e.sure, mode: t.complete ? 'set' : 'max', from: 'stash', stacks: e.stacks });
+    if (t.complete && !t.unknown) info.zeroIds = data.items.map((i) => i.id).filter((id) => !picks.has(id));
+  }
+  // A list row shows the exact total owned, so it wins over a partial Stash read.
+  for (const l of r.list) if (l.count != null || !picks.has(l.id)) picks.set(l.id, { id: l.id, count: l.count, sure: l.sure, mode: 'set', from: 'list' });
+
+  const unknown = r.unknown.map((u) => ({
+    fp: u.fp, rarity: u.rarity, n: u.n, count: u.count,
+    crop: 'data:image/png;base64,' + image.crop({ x: u.box.x, y: u.box.y, width: Math.min(u.box.size, width - u.box.x), height: Math.min(u.box.size, height - u.box.y) }).toPNG().toString('base64'),
+  }));
+  return { ...base, kind: 'tiles', picks: [...picks.values()], unknown, stash: info, listRows: r.list.length, learnedNew, items: [], cash: null, cashCandidates: [], level: null, text: '' };
+}
+
+async function runScan(kind, getImage, opts) {
   if (scanning) return { error: 'A scan is already running.' };
   scanning = true;
   win?.webContents.send('scan-status', { busy: true, kind });
   try {
     const got = await getImage();
     if (!got) return { error: 'The screen came back black. Windows is blocking capture of this fullscreen mode; switch the game to Fullscreen Borderless in its display settings.' };
-    return await scanImage(got.image, got.source);
+    return await scanImage(got.image, got.source, opts);
   } catch (e) {
     return { error: String(e?.message || e) };
   } finally {
@@ -187,19 +250,15 @@ async function watchTick() {
     watchCaptures++;
     const preview = 'data:image/jpeg;base64,' + got.image.resize({ width: 640 }).toJPEG(60).toString('base64');
     const sig = frameSignature(got.image);
-    const minGap = Math.max(8000, (Number(state.settings.autoWatchSeconds) || 4) * 1000);
-    if (scanning || sameFrame(sig, lastScannedSig) || Date.now() - lastOcrAt < minGap) return reportWatch({ outcome: 'captured', game, preview });
+    if (scanning || sameFrame(sig, lastScannedSig)) return reportWatch({ outcome: 'captured', game, preview });
     lastScannedSig = sig;
-    lastOcrAt = Date.now();
-    const r = await runScan('watch', async () => got);
+    const r = await runScan('watch', async () => got, { textFallback: false });
     if (r.error) return reportWatch({ outcome: 'error', game, preview, error: r.error });
     // Never feed the tracker's own window back into the inventory.
-    const onGameMonitor = screen.getDisplayMatching(win.getBounds()).id === targetDisplay().id;
-    const self = (win.isFocused() && !win.isMinimized() && onGameMonitor)
-      || (/TRACKER/i.test(r.text) && /Inventory/i.test(r.text) && /Sync/i.test(r.text));
-    const counted = r.items.filter((i) => i.count != null).length;
-    reportWatch({ outcome: self ? 'self' : 'read', game, preview, items: r.items.length, counted, result: r });
-    if (!self && counted >= 3) win?.webContents.send('scan-result', { ...r, trigger: 'watch' });
+    const self = win.isFocused() && !win.isMinimized() && screen.getDisplayMatching(win.getBounds()).id === targetDisplay().id;
+    const counted = r.picks.filter((p) => p.count != null).length;
+    reportWatch({ outcome: self ? 'self' : r.kind === 'none' ? 'no-tiles' : 'read', game, preview, items: r.picks.length, counted, unknownIcons: r.unknown.length, stash: r.stash, result: r });
+    if (!self && (counted || r.unknown.length)) win?.webContents.send('scan-result', { ...r, trigger: 'watch' });
   } catch (e) {
     reportWatch({ outcome: 'error', error: String(e?.message || e) });
   } finally {
@@ -226,6 +285,13 @@ ipcMain.handle('init', () => ({
   displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), label: `Monitor ${i + 1} (${pixelSize(d).width}×${pixelSize(d).height})${d.id === screen.getPrimaryDisplay().id ? ', primary' : ''}` })),
 }));
 ipcMain.handle('open-log', () => { logWatch('log opened'); shell.showItemInFolder(logPath()); });
+ipcMain.handle('teach-icon', (_e, { fp, rarity, id }) => {
+  const added = learnIcon({ id, rarity, fp });
+  lastScannedSig = null;                      // read the current screen again with the new knowledge
+  stashSession = stash.newSession();
+  return added;
+});
+ipcMain.handle('reset-stash-read', () => { stashSession = stash.newSession(); lastScannedSig = null; });
 ipcMain.handle('last-watch', () => lastWatch?.result || null);
 ipcMain.handle('save-state', (_e, next) => {
   const settingsChanged = JSON.stringify(next.settings) !== JSON.stringify(state.settings);

@@ -199,4 +199,38 @@ function parseScan(lines, items) {
   };
 }
 
-module.exports = { parseScan, parseQty, parseCash, levenshtein };
+/**
+ * Match one line of text (a list row's label) to an item. Handles OCR typos
+ * and names the game cut short ("LARGE SCAVENGER BACKPAC").
+ * @returns item id or null
+ */
+function matchName(text, items) {
+  const key = norm(text);
+  if (key.length < 2) return null;
+  let best = null, prefixHits = [];
+  for (const it of items) for (const name of [it.name, ...(it.aliases || [])]) {
+    const k = norm(name);
+    if (k === key) return it.id;
+    const tol = k.length <= 4 ? 0 : k.length <= 8 ? 1 : Math.floor(k.length * 0.15);
+    const d = levenshtein(stripPlural(key), stripPlural(k));
+    // "2-PLATE" and "3-PLATE" are different items: digits must agree exactly.
+    if (key.replace(/\D/g, '') !== k.replace(/\D/g, '')) continue;
+    if (d <= tol && (!best || d < best.d)) best = { id: it.id, d };
+    if (key.length >= 8 && k.length > key.length && (k.startsWith(key) || levenshtein(k.slice(0, key.length), key) <= 1)) prefixHits.push(it.id);
+  }
+  if (best) return best.id;
+  prefixHits = [...new Set(prefixHits)];
+  return prefixHits.length === 1 ? prefixHits[0] : null;
+}
+
+/** "11/30 WEAPONS | 128/130 ITEMS" -> {weapons:[11,30], items:[128,130]} */
+function parseStashHeader(text) {
+  const out = {};
+  const t = String(text).replace(/[oO](?=\d)|(?<=\d)[oO]/g, '0');
+  const w = t.match(/(\d{1,3})\s*\/\s*(\d{1,3})\s*WEAPONS/i), i = t.match(/(\d{1,4})\s*\/\s*(\d{1,4})\s*ITEMS/i);
+  if (w) out.weapons = [Number(w[1]), Number(w[2])];
+  if (i) out.items = [Number(i[1]), Number(i[2])];
+  return w || i ? out : null;
+}
+
+module.exports = { parseScan, parseQty, parseCash, levenshtein, matchName, parseStashHeader };

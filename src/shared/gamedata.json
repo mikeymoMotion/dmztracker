@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "note": "Community-sourced MW4 DMZ FOB data. Edit freely if the game is patched; ids must stay stable.",
  "rarities": [
   "ultra",
@@ -16,7 +16,8 @@
    "kind": "valuable",
    "aliases": [
     "Gold Bars"
-   ]
+   ],
+   "category": "Valuables"
   },
   {
    "id": "gold-skull",
@@ -25,63 +26,74 @@
    "kind": "valuable",
    "aliases": [
     "Gold Skulls"
-   ]
+   ],
+   "category": "Valuables"
   },
   {
    "id": "fulton-drop-marker",
    "name": "Fulton Drop Marker",
    "rarity": "ultra",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Field upgrades"
   },
   {
    "id": "irradiated-container",
    "name": "Irradiated Container",
    "rarity": "ultra",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "air-base-drc-weapons-locker",
    "name": "Air Base DRC Weapons Locker",
    "rarity": "ultra",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "reactor-drc-locker",
    "name": "Reactor DRC Locker",
    "rarity": "ultra",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "shopping-drc-locker",
    "name": "Shopping DRC Locker",
    "rarity": "ultra",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "dmoz-breacher-charge",
-   "name": "Dmoz Breacher Charge",
+   "name": "Door Breacher Charge",
    "rarity": "ultra",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [
+    "Dmoz Breacher Charge"
+   ],
+   "category": "Keys"
   },
   {
    "id": "sanctioned-assassination-list",
    "name": "Sanctioned Assassination List",
    "rarity": "legendary",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "foreign-intelligence-targets",
    "name": "Foreign Intelligence Targets",
    "rarity": "epic",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "w-m-d-manifest",
@@ -90,28 +102,32 @@
    "kind": "valuable",
    "aliases": [
     "WMD Manifest"
-   ]
+   ],
+   "category": "Valuables"
   },
   {
    "id": "cipher-code-ledger",
    "name": "Cipher Code Ledger",
    "rarity": "epic",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "degraded-execution-footage",
    "name": "Degraded Execution Footage",
    "rarity": "rare",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "nuclear-program-files",
    "name": "Nuclear Program Files",
    "rarity": "rare",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "encrypted-archive",
@@ -120,49 +136,56 @@
    "kind": "valuable",
    "aliases": [
     "Encrypted Archives"
-   ]
+   ],
+   "category": "Valuables"
   },
   {
    "id": "regional-combat-notes",
    "name": "Regional Combat Notes",
    "rarity": "uncommon",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "ballistic-flight-logs",
    "name": "Ballistic Flight Logs",
    "rarity": "uncommon",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "infantry-invasion-plans",
    "name": "Infantry Invasion Plans",
    "rarity": "uncommon",
    "kind": "valuable",
-   "aliases": []
+   "aliases": [],
+   "category": "Valuables"
   },
   {
    "id": "experimental-compounds",
    "name": "Experimental Compounds",
    "rarity": "legendary",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "military-composites",
    "name": "Military Composites",
    "rarity": "legendary",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "nano-structured-alloy",
    "name": "Nano-Structured Alloy",
    "rarity": "legendary",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "prototype-rf-module",
@@ -171,21 +194,24 @@
    "kind": "ingredient",
    "aliases": [
     "Prototype RF Modules"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "alloyed-plating",
    "name": "Alloyed Plating",
    "rarity": "epic",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "ballistic-fabric",
    "name": "Ballistic Fabric",
    "rarity": "epic",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "comms-module",
@@ -194,14 +220,16 @@
    "kind": "ingredient",
    "aliases": [
     "Comms Modules"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "nylon-laminate",
    "name": "Nylon Laminate",
    "rarity": "epic",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "power-regulators",
@@ -210,21 +238,24 @@
    "kind": "ingredient",
    "aliases": [
     "Power Regulator"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "volatile-explosives",
    "name": "Volatile Explosives",
    "rarity": "epic",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "binding-catalyst",
    "name": "Binding Catalyst",
    "rarity": "rare",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "cpu",
@@ -233,7 +264,8 @@
    "kind": "ingredient",
    "aliases": [
     "CPUs"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "high-tenacity-fibres",
@@ -242,21 +274,24 @@
    "kind": "ingredient",
    "aliases": [
     "High-Tenacity Fibers"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "nitro-compounds",
    "name": "Nitro Compounds",
    "rarity": "rare",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "nylon-cloth",
    "name": "Nylon Cloth",
    "rarity": "rare",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "printed-circuit-board",
@@ -265,7 +300,8 @@
    "kind": "ingredient",
    "aliases": [
     "Printed Circuit Boards"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "stock-rod",
@@ -274,69 +310,761 @@
    "kind": "ingredient",
    "aliases": [
     "Stock Rods"
-   ]
+   ],
+   "category": "Ingredients"
   },
   {
    "id": "structural-alloy",
    "name": "Structural Alloy",
    "rarity": "rare",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "biomaterials",
    "name": "Biomaterials",
    "rarity": "uncommon",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "control-units",
    "name": "Control Units",
    "rarity": "uncommon",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "detonators",
    "name": "Detonators",
    "rarity": "uncommon",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "electronic-sensors",
    "name": "Electronic Sensors",
    "rarity": "uncommon",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "reactive-metals",
    "name": "Reactive Metals",
    "rarity": "uncommon",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "rigid-synthetics",
    "name": "Rigid Synthetics",
    "rarity": "uncommon",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "stabilized-reagents",
    "name": "Stabilized Reagents",
-   "rarity": "uncommon",
+   "rarity": "epic",
    "kind": "ingredient",
-   "aliases": []
+   "aliases": [],
+   "category": "Ingredients"
   },
   {
    "id": "tuned-components",
-   "name": "Tuned Components",
-   "rarity": "uncommon",
+   "name": "Turned Components",
+   "rarity": "epic",
    "kind": "ingredient",
+   "aliases": [
+    "Tuned Components"
+   ],
+   "category": "Ingredients"
+  },
+  {
+   "id": "energy-drink",
+   "name": "Energy Drink",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "bandage",
+   "name": "Bandage",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "pain-killers",
+   "name": "Pain Killers",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "sedative-inhaler",
+   "name": "Sedative Inhaler",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "smelling-salts",
+   "name": "Smelling Salts",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "medkit",
+   "name": "Medkit",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "self-revive-kit",
+   "name": "Self-Revive Kit",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "radiation-blockers",
+   "name": "Radiation Blockers",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Medical",
+   "aliases": []
+  },
+  {
+   "id": "staff-emergency-exfil-key",
+   "name": "Staff Emergency Exfil Key",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Keys",
+   "aliases": []
+  },
+  {
+   "id": "1-plate-armor-vest",
+   "name": "1-Plate Armor Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "2-plate-armor-vest",
+   "name": "2-Plate Armor Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "2-plate-ballistic-gel-vest",
+   "name": "2-Plate Ballistic Gel Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "2-plate-helmet-armor-vest",
+   "name": "2-Plate Helmet Armor Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "3-plate-armor-vest",
+   "name": "3-Plate Armor Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "3-plate-ballistic-gel-vest",
+   "name": "3-Plate Ballistic Gel Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "3-plate-helmet-armor-vest",
+   "name": "3-Plate Helmet Armor Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "tempered-armor-vest",
+   "name": "Tempered Armor Vest",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Armor",
+   "aliases": []
+  },
+  {
+   "id": "small-backpack",
+   "name": "Small Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "medium-backpack",
+   "name": "Medium Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "large-backpack",
+   "name": "Large Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "large-scavenger-backpack",
+   "name": "Large Scavenger Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "medium-scavenger-backpack",
+   "name": "Medium Scavenger Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "medium-weapon-backpack",
+   "name": "Medium Weapon Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "small-secure-backpack",
+   "name": "Small Secure Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "medium-secure-backpack",
+   "name": "Medium Secure Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "large-secure-backpack",
+   "name": "Large Secure Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "secure-scavenger-backpack",
+   "name": "Secure Scavenger Backpack",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Backpacks",
+   "aliases": []
+  },
+  {
+   "id": "concussion-grenade",
+   "name": "Concussion Grenade",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "snapshot-grenade",
+   "name": "Snapshot Grenade",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "smoke-grenade",
+   "name": "Smoke Grenade",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "shock-stick",
+   "name": "Shock Stick",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "flash",
+   "name": "Flash",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "decoy-grenade",
+   "name": "Decoy Grenade",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "stim",
+   "name": "Stim",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "heartbeat-sensor",
+   "name": "Heartbeat Sensor",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "spotter-scope",
+   "name": "Spotter Scope",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "screamer-mine",
+   "name": "Screamer Mine",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Tacticals",
+   "aliases": []
+  },
+  {
+   "id": "frag-grenade",
+   "name": "Frag Grenade",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "molotov-cocktail",
+   "name": "Molotov Cocktail",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "semtex",
+   "name": "Semtex",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "thermite",
+   "name": "Thermite",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "drill-charge",
+   "name": "Drill Charge",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "throwing-knife",
+   "name": "Throwing Knife",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "c4",
+   "name": "C4",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "claymore",
+   "name": "Claymore",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "zip-gun",
+   "name": "Zip Gun",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "proximity-mine",
+   "name": "Proximity Mine",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "trip-wire",
+   "name": "Trip Wire",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Lethals",
+   "aliases": []
+  },
+  {
+   "id": "inflatable-decoy",
+   "name": "Inflatable Decoy",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "ammo-box",
+   "name": "Ammo Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "armor-box",
+   "name": "Armor Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "defibrillator",
+   "name": "Defibrillator",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "ddos",
+   "name": "DDOS",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "recon-drone",
+   "name": "Recon Drone",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "revive-pistol",
+   "name": "Revive Pistol",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "portable-radar",
+   "name": "Portable Radar",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "razor-wire-trap",
+   "name": "Razor Wire Trap",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "rebreather",
+   "name": "Rebreather",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "riot-shield",
+   "name": "Riot Shield",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "seeker-drone",
+   "name": "Seeker Drone",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "smoke-wall",
+   "name": "Smoke Wall",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "trophy-system",
+   "name": "Trophy System",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "sam-airburst-turret",
+   "name": "SAM Airburst Turret",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "consumable-box",
+   "name": "Consumable Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "medical-box",
+   "name": "Medical Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "hazmat-box",
+   "name": "Hazmat Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "utility-box",
+   "name": "Utility Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "survivor-box",
+   "name": "Survivor Box",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Field upgrades",
+   "aliases": []
+  },
+  {
+   "id": "care-package",
+   "name": "Care Package",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "bomb-glider",
+   "name": "Bomb Glider",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "uav",
+   "name": "UAV",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "bombing-run",
+   "name": "Bombing Run",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "combat-drone",
+   "name": "Combat Drone",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "artillery-beacon",
+   "name": "Artillery Beacon",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "advanced-uav",
+   "name": "Advanced UAV",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "impact-warhead",
+   "name": "Impact Warhead",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "railgun-sentry",
+   "name": "Railgun Sentry",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "crossfire",
+   "name": "Crossfire",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Fire support",
+   "aliases": []
+  },
+  {
+   "id": "weak-night-vision-goggles",
+   "name": "Weak Night Vision Goggles",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
+   "aliases": []
+  },
+  {
+   "id": "gas-mask",
+   "name": "Gas Mask",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
+   "aliases": []
+  },
+  {
+   "id": "disposable-parachute",
+   "name": "Disposable Parachute",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
+   "aliases": []
+  },
+  {
+   "id": "night-vision-goggles",
+   "name": "Night Vision Goggles",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
+   "aliases": []
+  },
+  {
+   "id": "durable-gas-mask",
+   "name": "Durable Gas Mask",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
+   "aliases": []
+  },
+  {
+   "id": "elite-night-vision-goggles",
+   "name": "Elite Night Vision Goggles",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
+   "aliases": []
+  },
+  {
+   "id": "parachute",
+   "name": "Parachute",
+   "rarity": null,
+   "kind": "gear",
+   "category": "Gear",
    "aliases": []
   }
  ],
