@@ -20,7 +20,8 @@ injects anything, or touches game files. Nothing leaves your PC.
 
 The whole monitor is captured, so fullscreen works. If Windows hands back a
 black frame for exclusive fullscreen, switch the game to Fullscreen Borderless.
-The Sync page shows what auto-scan is doing and a **Show what it saw** button.
+The sidebar and the Sync page show every automatic capture as it happens, and
+**Open auto-scan log** shows a line per capture for troubleshooting.
 
 Other ways to feed it: the hotkey (`Ctrl+Shift+F9`) forces a read, **Paste
 screenshot** (`Win+Shift+S`, then `Ctrl+V` in the app), dropping an image file
@@ -29,7 +30,7 @@ on the Sync page, or editing counts by hand in Inventory.
 ### Limits
 
 - Item names must be visible as text. An icon-only grid cannot be read.
-- Auto-scan pauses while the tracker window itself has focus.
+- Auto-scan ignores captures of the tracker's own window.
 - A scan replaces the count of each item it sees, so a stash split across
   several pages needs every page shown.
 - Built upgrade tiers are not detected from the screen. Tick them once on the

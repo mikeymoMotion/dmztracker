@@ -19,8 +19,10 @@ const DEFAULT_STATE = { inventory: {}, completed: {}, cash: null, dmzLevel: null
 let win = null;
 let state = null;
 let watchTimer = null;
-let lastFrameSig = '';
-let lastScannedSig = '';
+let lastScannedSig = null;
+let lastOcrAt = 0;
+let watchBusy = false;
+let watchCaptures = 0;
 let lastWatch = null;       // last auto-watch look, for the Sync page diagnostics
 let scanning = false;
 
@@ -157,36 +159,51 @@ async function hotkeyScan() {
   win?.webContents.send('scan-result', { ...r, trigger: 'hotkey' });
 }
 
-function reportWatch(info) {
-  lastWatch = { ...(info.result ? {} : { result: lastWatch?.result }), ...info, ts: Date.now() };
-  const { result, ...light } = lastWatch;
-  win?.webContents.send('watch-status', { ...light, hasCapture: !!result });
+const logPath = () => path.join(app.getPath('userData'), 'autoscan.log');
+function logWatch(line) {
+  try {
+    if (fs.existsSync(logPath()) && fs.statSync(logPath()).size > 200000) fs.writeFileSync(logPath(), '');
+    fs.appendFileSync(logPath(), `${new Date().toISOString()} ${line}\n`);
+  } catch { /* logging must never stop the scan loop */ }
 }
 
-// Auto-watch: look at the game's monitor every few seconds. Gameplay keeps
-// moving, menus hold still, so only a frame that has settled gets read.
+function reportWatch(info) {
+  lastWatch = { ...lastWatch, error: null, ...info, ts: Date.now(), captures: watchCaptures };
+  const { result, ...light } = lastWatch;
+  win?.webContents.send('watch-status', { ...light, hasCapture: !!result });
+  logWatch(`${info.outcome} game=${JSON.stringify(lastWatch.game || null)}` + (info.items != null ? ` items=${info.items} counted=${info.counted}` : '') + (info.error ? ` error=${info.error}` : ''));
+}
+
+// Auto-scan: every tick captures the game's monitor, no matter which window
+// has focus or what the game window is called, and shows that capture in the
+// tracker. A capture that differs from the last one read goes through OCR.
 async function watchTick() {
-  if (scanning || !win) return;
+  if (watchBusy || !win) return;
+  watchBusy = true;
   try {
-    const { game, names } = await findGame();
-    if (!game) return reportWatch({ outcome: 'no-game', names: names.slice(0, 12) });
-    if (win.isFocused()) return reportWatch({ outcome: 'tracker-focused', game });
+    const { game } = await findGame().catch(() => ({ game: null }));
     const got = await captureGame();
     if (!got) return reportWatch({ outcome: 'black', game });
+    watchCaptures++;
+    const preview = 'data:image/jpeg;base64,' + got.image.resize({ width: 640 }).toJPEG(60).toString('base64');
     const sig = frameSignature(got.image);
-    const settled = sameFrame(sig, lastFrameSig);
-    lastFrameSig = sig;
-    if (!settled) return reportWatch({ outcome: 'moving', game });
-    if (sameFrame(sig, lastScannedSig)) return;            // already read this screen
+    const minGap = Math.max(8000, (Number(state.settings.autoWatchSeconds) || 4) * 1000);
+    if (scanning || sameFrame(sig, lastScannedSig) || Date.now() - lastOcrAt < minGap) return reportWatch({ outcome: 'captured', game, preview });
     lastScannedSig = sig;
+    lastOcrAt = Date.now();
     const r = await runScan('watch', async () => got);
-    if (r.error) return reportWatch({ outcome: 'error', game, error: r.error });
+    if (r.error) return reportWatch({ outcome: 'error', game, preview, error: r.error });
+    // Never feed the tracker's own window back into the inventory.
+    const onGameMonitor = screen.getDisplayMatching(win.getBounds()).id === targetDisplay().id;
+    const self = (win.isFocused() && !win.isMinimized() && onGameMonitor)
+      || (/TRACKER/i.test(r.text) && /Inventory/i.test(r.text) && /Sync/i.test(r.text));
     const counted = r.items.filter((i) => i.count != null).length;
-    reportWatch({ outcome: 'read', game, items: r.items.length, counted, result: r });
-    // Only inventory-looking screens are worth applying.
-    if (counted >= 3) win?.webContents.send('scan-result', { ...r, trigger: 'watch' });
+    reportWatch({ outcome: self ? 'self' : 'read', game, preview, items: r.items.length, counted, result: r });
+    if (!self && counted >= 3) win?.webContents.send('scan-result', { ...r, trigger: 'watch' });
   } catch (e) {
     reportWatch({ outcome: 'error', error: String(e?.message || e) });
+  } finally {
+    watchBusy = false;
   }
 }
 
@@ -198,7 +215,8 @@ function applySettings() {
   }
   clearInterval(watchTimer);
   watchTimer = null;
-  if (state.settings.autoWatch) watchTimer = setInterval(watchTick, Math.max(2, Number(state.settings.autoWatchSeconds) || 4) * 1000);
+  logWatch(`settings autoWatch=${state.settings.autoWatch} every=${state.settings.autoWatchSeconds}s display=${state.settings.display}`);
+  if (state.settings.autoWatch) { setTimeout(watchTick, 1500); watchTimer = setInterval(watchTick, Math.max(2, Number(state.settings.autoWatchSeconds) || 4) * 1000); }
   return { hotkeyOk };
 }
 
@@ -207,6 +225,7 @@ ipcMain.handle('init', () => ({
   data: loadGameData(), state, version: app.getVersion(), ...applySettings(),
   displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), label: `Monitor ${i + 1} (${pixelSize(d).width}×${pixelSize(d).height})${d.id === screen.getPrimaryDisplay().id ? ', primary' : ''}` })),
 }));
+ipcMain.handle('open-log', () => { logWatch('log opened'); shell.showItemInFolder(logPath()); });
 ipcMain.handle('last-watch', () => lastWatch?.result || null);
 ipcMain.handle('save-state', (_e, next) => {
   const settingsChanged = JSON.stringify(next.settings) !== JSON.stringify(state.settings);

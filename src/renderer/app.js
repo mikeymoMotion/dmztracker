@@ -265,6 +265,7 @@ function sync() {
   return [
     h('div', { class: 'head' }, h('h1', {}, 'Sync'), h('span', { class: 'muted' }, 'Last sync: ', ago(state.lastSync))),
     pending ? review() : null,
+    watchPanel(),
     h('div', { class: 'grid cols-2' },
       h('div', { class: 'panel' }, h('h2', {}, 'Read from the game'),
         h('p', { class: 'muted', style: { margin: 0, maxWidth: '65ch' } }, 'Open your Stash or a FOB upgrade screen in game and leave it up for a few seconds. The tracker reads item names and counts off the screen by itself; the hotkey forces a read. It never touches game memory or files.'),
@@ -281,8 +282,7 @@ function sync() {
         h('label', { class: 'check' }, h('input', { id: 'set-watch', type: 'checkbox', checked: st.autoWatch, onchange: (e) => set({ autoWatch: e.target.checked }) }), 'Auto-scan: look at the game screen every',
           h('input', { id: 'set-watch-sec', type: 'number', min: 2, max: 120, value: st.autoWatchSeconds, onchange: (e) => set({ autoWatchSeconds: Math.max(2, Number(e.target.value) || 4) }) }), 'seconds'),
         h('label', { class: 'check' }, h('input', { id: 'set-autoapply', type: 'checkbox', checked: st.autoApply, onchange: (e) => set({ autoApply: e.target.checked }) }), 'Apply scans straight to inventory without review (each can be undone below)'),
-        st.autoWatch ? watchLine() : null,
-        h('div', { class: 'muted small' }, 'Auto-scan reads a screen once it holds still for a moment, so open your Stash or an upgrade and wait a few seconds. It pauses while this tracker window has focus.'),
+        h('div', { class: 'muted small' }, 'Auto-scan reads a screen once it holds still for a moment, so open your Stash or an upgrade and wait a few seconds. It runs whatever window has focus and ignores captures of this tracker.'),
         displays.length > 1 ? h('label', { class: 'field' }, 'Monitor the game runs on',
           h('select', { id: 'set-display', onchange: (e) => set({ display: e.target.value }) }, h('option', { value: 'primary', selected: st.display === 'primary' }, 'Primary monitor'), displays.map((d) => h('option', { value: d.id, selected: st.display === d.id }, d.label)))) : null,
         h('label', { class: 'field' }, 'Game window title contains (leave empty to scan the monitor no matter what is open)',
@@ -303,18 +303,38 @@ function sync() {
   ];
 }
 
-function watchLine() {
+function watchText() {
   const w = watch;
-  const msg = !w ? ['muted', 'Auto-scan is on. Waiting for its first look.'] : ({
-    'no-game': ['warn', 'Game window not found. Windows open now: ' + ((w.names || []).join(' · ') || 'none') + '. If the game is in that list, put part of its title in the box below, or clear the box to scan regardless.'],
-    'tracker-focused': ['muted', `Found “${w.game}”. Paused while this window has focus; switch to the game.`],
-    black: ['bad', `Found “${w.game}” but the screen captured black. Set the game to Fullscreen Borderless in its display settings.`],
-    moving: ['muted', `Found “${w.game}”. Screen is moving; waiting for a menu to hold still.`],
-    read: [w.counted ? 'good' : 'warn', `Read “${w.game}” at ${new Date(w.ts).toLocaleTimeString()}: ${w.items} item name${w.items === 1 ? '' : 's'}, ${w.counted} with counts.`],
-    error: ['bad', 'Auto-scan error: ' + w.error],
-  })[w.outcome];
-  return h('div', { class: 'row small' }, h('span', { class: msg[0], id: 'watch-line' }, msg[1]),
-    w?.hasCapture ? h('button', { class: 'btn tiny', onclick: async () => { const r = await api.lastWatch(); if (r) { pending = { ...r, mode: 'set', picks: r.items.map((i) => ({ id: i.id, count: i.count, use: i.count != null, need: i.need, occurrences: i.occurrences })), useCash: r.cash != null, cashValue: r.cash ?? r.cashCandidates[0] ?? null, useLevel: r.level != null }; render(); document.getElementById('view').scrollTop = 0; } } }, 'Show what it saw') : null);
+  if (!state.settings.autoWatch) return ['muted', 'Auto-scan is off.'];
+  if (!w) return ['muted', 'Auto-scan is on. First capture in a moment.'];
+  const at = new Date(w.ts).toLocaleTimeString();
+  const n = `capture #${w.captures} at ${at}`;
+  return ({
+    black: ['bad', `Capture at ${at} came back black. Set the game to Fullscreen Borderless in its display settings.`],
+    captured: ['good', `Auto-scan running: ${n}.` + (w.items != null ? ` Last read found ${w.items} item name${w.items === 1 ? '' : 's'}, ${w.counted} with counts.` : '')],
+    read: [w.counted ? 'good' : 'warn', `Auto-scan running: ${n}. Read ${w.items} item name${w.items === 1 ? '' : 's'}, ${w.counted} with counts.`],
+    self: ['muted', `Auto-scan running: ${n}. It is looking at this tracker window; switch to the game.`],
+    error: ['bad', `Auto-scan error at ${at}: ${w.error}`],
+  })[w.outcome] || ['muted', n];
+}
+function watchPanel() {
+  const [cls, text] = watchText();
+  return h('div', { class: 'panel' }, h('h2', {}, 'Auto-scan: latest capture'),
+    h('div', { id: 'watch-line', class: cls }, text),
+    h('img', { id: 'watch-img', class: 'preview', alt: 'Latest automatic capture of the game screen', src: watch?.preview || '', hidden: !watch?.preview }),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn', onclick: async () => { const r = await api.lastWatch(); if (!r) { toast('Nothing has been read yet.'); return; } pending = { ...r, mode: 'set', picks: r.items.map((i) => ({ id: i.id, count: i.count, use: i.count != null, need: i.need, occurrences: i.occurrences })), useCash: r.cash != null, cashValue: r.cash ?? r.cashCandidates[0] ?? null, useLevel: r.level != null }; render(); document.getElementById('view').scrollTop = 0; } }, 'Show what it read'),
+      h('button', { class: 'btn', onclick: () => api.openLog() }, 'Open auto-scan log')));
+}
+// Called on every tick: patch the status in place so typing is never interrupted.
+function updateWatchDom() {
+  const [cls, text] = watchText();
+  const rail = document.getElementById('watch-rail');
+  rail.className = 'small ' + cls; rail.textContent = text;
+  const line = document.getElementById('watch-line');
+  if (line) { line.className = cls; line.textContent = text; }
+  const img = document.getElementById('watch-img');
+  if (img && watch?.preview) { img.src = watch.preview; img.hidden = false; }
 }
 
 // ---------- shell ----------
@@ -331,6 +351,7 @@ function render() {
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); if (keep.pos != null) el.setSelectionRange(keep.pos, keep.pos); } }
   const btn = document.getElementById('scan-btn');
   btn.disabled = busy; btn.textContent = busy ? 'Reading screen…' : 'Scan game now';
+  updateWatchDom();
   document.getElementById('scan-state').textContent = `Hotkey: ${state.settings.hotkey || 'none'}${hotkeyOk ? '' : ' (not registered)'}${state.settings.autoWatch ? ' · auto-scan on' : ''}`;
 }
 
@@ -340,7 +361,7 @@ window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
 
 api.onScanResult(receiveScan);
-api.onWatchStatus((w) => { const changed = !watch || watch.outcome !== w.outcome || w.outcome === 'read'; watch = w; if (changed && view === 'sync' && !document.activeElement?.matches?.('input[type=text],input[type=number]')) render(); });
+api.onWatchStatus((w) => { watch = w; updateWatchDom(); });
 api.onScanStatus((s) => { busy = s.busy; render(); });
 const init = await api.init();
 ({ data, state } = init);
